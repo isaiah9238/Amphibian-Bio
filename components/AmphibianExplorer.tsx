@@ -2,8 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { Dna, Sparkles, AlertCircle, CheckCircle2, ShieldAlert, Cpu, RefreshCw, Database, Download, BookOpen } from 'lucide-react';
-import { auth, db } from '@/lib/firebase';
-import { addDoc, collection, serverTimestamp } from 'firebase/firestore';
+import { auth, createExperimentBatch, parseFirestoreErrorMessage } from '@/lib/firebase';
 import { onAuthStateChanged, User } from 'firebase/auth';
 import { CHROMOSOME_SEED_ENTRY, clampExperimentPayload, downloadMarkdownFile } from '@/lib/seedEntries';
 
@@ -121,10 +120,9 @@ export default function AmphibianExplorer() {
       setExporting(true);
       const title = lastQuery || aiQuery || 'Gemini Biological Analysis';
       const payload = clampExperimentPayload(title, 'Amphibian Genetics', aiResponse);
-      await addDoc(collection(db, 'experiments'), {
-        userId: user.uid,
+      await createExperimentBatch({
+        uid: user.uid,
         ...payload,
-        createdAt: serverTimestamp(),
       });
       setExportStatus({
         kind: 'success',
@@ -133,7 +131,7 @@ export default function AmphibianExplorer() {
     } catch (err: unknown) {
       setExportStatus({
         kind: 'error',
-        text: `Export failed: ${err instanceof Error ? err.message : 'Unexpected error'}`,
+        text: `Export failed: ${parseFirestoreErrorMessage(err)}`,
       });
     } finally {
       setExporting(false);

@@ -1,14 +1,196 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    // Safety Net: Default-deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Primitive Helpers ---
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwnerUid(uid) {
+      return isVerifiedUser() && request.auth.uid == uid;
+    }
+
+    // --- Entity Validation Blueprints (no existing()/diff() inside validators) ---
+    function isValidExperimentType(t) {
+      return t in [
+        'Amphibian Genetics',
+        'Endocrine Toxicology',
+        'Speed of Light Physics',
+        'Chemical Cognition'
+      ];
+    }
+
+    function isValidExperimentFields(data) {
+      return data.userId is string
+        && isValidId(data.userId)
+        && data.userId == request.auth.uid
+        && data.title is string
+        && data.title.size() >= 1
+        && data.title.size() <= 200
+        && data.type is string
+        && data.type.size() <= 50
+        && isValidExperimentType(data.type)
+        && (!('summary' in data) || (data.summary is string && data.summary.size() <= 300))
+        && data.data is string
+        && data.data.size() >= 1
+        && data.data.size() <= 25000
+        && data.createdAt is timestamp
+        && (!('updatedAt' in data) || data.updatedAt is timestamp);
+    }
+
+    function isValidExperimentCreate(data) {
+      return data.keys().hasAll(['userId', 'title', 'type', 'data', 'createdAt'])
+        && data.keys().hasOnly(['userId', 'title', 'type', 'summary', 'data', 'createdAt', 'updatedAt'])
+        && isValidExperimentFields(data)
+        && data.createdAt == request.time
+        && (!('updatedAt' in data) || data.updatedAt == request.time);
+    }
+
+    function isValidExperimentUpdate(data) {
+      return data.keys().hasAll(['userId', 'title', 'type', 'data', 'createdAt'])
+        && data.keys().hasOnly(['userId', 'title', 'type', 'summary', 'data', 'createdAt', 'updatedAt'])
+        && isValidExperimentFields(data);
+    }
+
+    function isValidUserStats(data, userId) {
+      return data.keys().hasAll(['userId', 'entryCount', 'updatedAt'])
+        && data.keys().hasOnly(['userId', 'entryCount', 'updatedAt'])
+        && data.userId is string
+        && isValidId(data.userId)
+        && data.userId == userId
+        && data.userId == request.auth.uid
+        && data.entryCount is int
+        && data.entryCount >= 0
+        && data.entryCount <= 1000000
+        && data.updatedAt is timestamp
+        && data.updatedAt == request.time;
+    }
+
+    function isValidMusicTrack(data) {
+      return data.keys().hasAll(['userId', 'title', 'prompt', 'createdAt'])
+        && data.keys().hasOnly(['userId', 'title', 'prompt', 'audioUrl', 'createdAt'])
+        && data.userId is string
+        && isValidId(data.userId)
+        && data.userId == request.auth.uid
+        && data.title is string
+        && data.title.size() >= 1
+        && data.title.size() <= 200
+        && data.prompt is string
+        && data.prompt.size() >= 1
+        && data.prompt.size() <= 500
+        && (!('audioUrl' in data) || (
+          data.audioUrl is string
+          && data.audioUrl.size() <= 1000
+          && data.audioUrl.matches('^https://.*')
+        ))
+        && data.createdAt is timestamp;
+    }
+
+    // --- Collection: /experiments/{experimentId} ---
     match /experiments/{experimentId} {
-      allow read, write: if request.auth != null && (resource == null || resource.data.userId == request.auth.uid || request.resource.data.userId == request.auth.uid);
+      // Single-document read: owner only, valid doc ID
+      allow get: if isVerifiedUser()
+        && isValidId(experimentId)
+        && existing().userId == request.auth.uid;
+
+      // List query: enforced server-side against resource.data (no get()/exists() cost)
+      allow list: if isVerifiedUser()
+        && existing().userId == request.auth.uid;
+
+      // Create: strict auth, valid doc ID, strict schema + server timestamp + ownership
+      allow create: if isVerifiedUser()
+        && isValidId(experimentId)
+        && isValidExperimentCreate(incoming());
+
+      // Update: validation wraps entire block; owner + immutable userId/createdAt + allowlisted keys
+      allow update: if isVerifiedUser()
+        && isValidId(experimentId)
+        && isValidExperimentUpdate(incoming())
+        && existing().userId == request.auth.uid
+        && incoming().userId == existing().userId
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'type', 'summary', 'data', 'updatedAt'])
+        && ('updatedAt' in incoming())
+        && incoming().updatedAt == request.time;
+
+      // Delete: owner only, valid doc ID (never touches request.resource)
+      allow delete: if isVerifiedUser()
+        && isValidId(experimentId)
+        && existing().userId == request.auth.uid;
     }
+
+    // --- Collection: /userStats/{userId} ---
+    match /userStats/{userId} {
+      // Strictly owner-scoped single-document reads; listing forbidden
+      allow get: if isOwnerUid(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isOwnerUid(userId)
+        && isValidId(userId)
+        && isValidUserStats(incoming(), userId);
+
+      allow update: if isOwnerUid(userId)
+        && isValidId(userId)
+        && isValidUserStats(incoming(), userId)
+        && existing().userId == request.auth.uid
+        && incoming().userId == existing().userId
+        && incoming().diff(existing()).affectedKeys().hasOnly(['entryCount', 'updatedAt']);
+
+      allow delete: if false;
+    }
+
+    // --- Collection: /musicTracks/{trackId} ---
     match /musicTracks/{trackId} {
-      allow read, write: if request.auth != null && (resource == null || resource.data.userId == request.auth.uid || request.resource.data.userId == request.auth.uid);
+      allow get: if isVerifiedUser()
+        && isValidId(trackId)
+        && existing().userId == request.auth.uid;
+
+      allow list: if isVerifiedUser()
+        && existing().userId == request.auth.uid;
+
+      allow create: if isVerifiedUser()
+        && isValidId(trackId)
+        && isValidMusicTrack(incoming())
+        && incoming().createdAt == request.time;
+
+      allow update: if isVerifiedUser()
+        && isValidId(trackId)
+        && isValidMusicTrack(incoming())
+        && existing().userId == request.auth.uid
+        && incoming().userId == existing().userId
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'prompt', 'audioUrl']);
+
+      allow delete: if isVerifiedUser()
+        && isValidId(trackId)
+        && existing().userId == request.auth.uid;
     }
+
+    // --- Connection health ping (read-only single doc; writes forbidden) ---
     match /test/connection {
-      allow read, write: if true;
+      allow get: if true;
+      allow list, create, update, delete: if false;
     }
   }
 }

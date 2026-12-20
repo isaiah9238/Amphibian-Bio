@@ -66,11 +66,31 @@ Because amphibian erythrocytes (red blood cells) retain their nuclei—unlike ma
 A chromosome is a dynamic, hierarchically folded nucleoprotein organelle-scale structure anchored by origins of replication, centromeres, and telomeres. It is simultaneously the mechanical unit of Mendelian inheritance, the architectural scaffold regulating gene expression through chromatin remodeling, an evolving canvas of transposable elements and ploidy shifts, and a chemically sensitive transducer linking external ecological chemistry to internal physiological adaptation—and vulnerability.`,
 };
 
+export const ALLOWED_EXPERIMENT_TYPES = [
+  'Amphibian Genetics',
+  'Endocrine Toxicology',
+  'Speed of Light Physics',
+  'Chemical Cognition',
+] as const;
+
+export type ExperimentCategory = (typeof ALLOWED_EXPERIMENT_TYPES)[number];
+
 export function clampExperimentPayload(title: string, type: string, data: string) {
+  const safeType = (ALLOWED_EXPERIMENT_TYPES as readonly string[]).includes(type.trim())
+    ? type.trim()
+    : 'Amphibian Genetics';
+  const trimmedData = data.trim().slice(0, 25000);
+  const summary = trimmedData
+    .replace(/[#>*_`~-]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 280);
+
   return {
     title: title.trim().slice(0, 200) || 'Gemini Biological Analysis',
-    type: type.trim().slice(0, 50) || 'Amphibian Genetics',
-    data: data.trim().slice(0, 25000),
+    type: safeType,
+    summary,
+    data: trimmedData,
   };
 }
 

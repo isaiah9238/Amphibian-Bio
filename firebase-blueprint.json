@@ -1,34 +1,132 @@
 {
   "entities": {
     "Experiment": {
+      "title": "Experiment",
+      "description": "A user-owned lab journal record or exported Gemini biological analysis.",
+      "type": "object",
       "properties": {
-        "id": { "type": "string", "maxLength": 100 },
-        "userId": { "type": "string", "maxLength": 100 },
-        "title": { "type": "string", "maxLength": 200 },
-        "type": { "type": "string", "maxLength": 50 },
-        "data": { "type": "string", "maxLength": 25000 },
-        "createdAt": { "type": "timestamp" }
-      }
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "description": "Entry title.",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "type": {
+          "type": "string",
+          "description": "Research category.",
+          "enum": [
+            "Amphibian Genetics",
+            "Endocrine Toxicology",
+            "Speed of Light Physics",
+            "Chemical Cognition"
+          ],
+          "maxLength": 50
+        },
+        "summary": {
+          "type": "string",
+          "description": "Optional compact preview text for list rendering.",
+          "maxLength": 300
+        },
+        "data": {
+          "type": "string",
+          "description": "Full observation notes or Gemini analysis text.",
+          "minLength": 1,
+          "maxLength": 25000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Optional server last-updated timestamp."
+        }
+      },
+      "required": ["userId", "title", "type", "data", "createdAt"]
+    },
+    "UserStats": {
+      "title": "UserStats",
+      "description": "Compact per-user counter summary updated atomically in write batches.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "entryCount": {
+          "type": "number",
+          "description": "Total number of saved experiment records for this user."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last counter update."
+        }
+      },
+      "required": ["userId", "entryCount", "updatedAt"]
     },
     "MusicTrack": {
+      "title": "MusicTrack",
+      "description": "Metadata reference for a generated laboratory music track (no raw audio blobs stored in Firestore).",
+      "type": "object",
       "properties": {
-        "id": { "type": "string", "maxLength": 100 },
-        "userId": { "type": "string", "maxLength": 100 },
-        "title": { "type": "string", "maxLength": 200 },
-        "prompt": { "type": "string", "maxLength": 500 },
-        "audioUrl": { "type": "string", "maxLength": 1000 },
-        "createdAt": { "type": "timestamp" }
-      }
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "description": "Track title.",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "prompt": {
+          "type": "string",
+          "description": "Prompt used to synthesize the track.",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "audioUrl": {
+          "type": "string",
+          "description": "HTTPS reference URL to audio asset (never base64 data URLs).",
+          "maxLength": 1000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        }
+      },
+      "required": ["userId", "title", "prompt", "createdAt"]
     }
   },
   "firestore": {
-    "experiments": {
-      "schema": "Experiment",
-      "access": "owner"
+    "/experiments/{experimentId}": {
+      "schema": { "$ref": "#/entities/Experiment" },
+      "description": "Owner-scoped lab journal entries and exported Gemini analyses."
     },
-    "musicTracks": {
-      "schema": "MusicTrack",
-      "access": "owner"
+    "/userStats/{userId}": {
+      "schema": { "$ref": "#/entities/UserStats" },
+      "description": "Owner-scoped O(1) summary counter document updated via atomic writeBatch."
+    },
+    "/musicTracks/{trackId}": {
+      "schema": { "$ref": "#/entities/MusicTrack" },
+      "description": "Owner-scoped music track metadata (reserved for saved track history)."
     }
   }
 }

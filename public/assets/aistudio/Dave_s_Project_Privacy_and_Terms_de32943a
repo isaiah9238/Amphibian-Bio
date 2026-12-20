@@ -1,0 +1,46 @@
+﻿Here are standard templates for a Privacy Policy and Terms of Service tailored to your Agent Engine and registry application. You can host these directly on dedicated routes (e.g., /privacy and /terms) in your Vite app to meet Google OAuth and reCAPTCHA domain verification requirements.
+Privacy Policy
+Effective Date: October 4, 2026 Application: Agent Engine & Skill Registry (isaiahsanddavesapp.ai.studio)
+1. Overview
+This Privacy Policy outlines how the Agent Engine platform ("we," "our," or "the Application") collects, processes, and protects your information when you access or interact with our registry and developer services.
+2. Information We Collect
+* Account Information: When you authenticate using Google Sign-In, we receive basic authentication profile data, including your Google account email address, display name, and unique user identifier (uid).
+* Operational & Registry Data: We store skill definitions, architectural metadata, markdown documentation, code snippets, execution telemetry, and security access tiers submitted directly by users.
+* Security & Device Signals: Through integrations such as reCAPTCHA and Firebase App Check, the Application evaluates client device integrity, network identifiers, and interaction tokens to prevent automated fraud and bot abuse.
+* Workspace Scopes (If Enabled): If authorized by the user, the Application interacts with Google Drive or Gmail solely to facilitate user-directed tasks, such as skill archive synchronization and digest distribution.
+3. How Information Is Used
+* To authenticate user identities and evaluate Attribute-Based Access Control (ABAC) permissions.
+* To persist, index, and query procedural skills, prompt templates, and execution schemas.
+* To verify API request authenticity and prevent brute-force or malicious exploitation.
+* We do not sell, rent, or trade your personal data to third parties.
+4. Data Storage and Security
+All persistent records are managed using Google Cloud Firestore and associated Firebase infrastructure with strict access control policies. Document mutations, administrative operations, and clearance tiers are guarded by database-level security rules.
+5. Third-Party Services
+The Application relies on trusted enterprise cloud platforms to provide infrastructure and security:
+* Google Cloud Platform / Firebase: Identity authentication, Firestore database hosting, and infrastructure monitoring.
+* Google reCAPTCHA: Automated risk scoring and fraud mitigation.
+6. User Rights & Data Deletion
+Users may inspect their public profile data and authored registry documents at any time. To request deletion of account records or stored registry entries, contact the administrator at the email address provided below.
+7. Contact Information
+For inquiries regarding this Privacy Policy or platform data practices: Contact Email: isaiah9238@gmail.com
+Terms of Service
+Effective Date: October 4, 2026 Application: Agent Engine & Skill Registry (isaiahsanddavesapp.ai.studio)
+1. Acceptance of Terms
+By accessing or using the Agent Engine application and its associated APIs ("Services"), you agree to be bound by these Terms of Service. If you do not agree to these terms, do not authenticate or utilize the Services.
+2. Use of Services
+* Developer Responsibilities: You are responsible for any skill definitions, prompt directives, code schemas, or executable instructions authored or deployed under your authenticated account.
+* Acceptable Use: You agree not to use the Services to distribute malicious code, execute unauthorized penetration testing against unowned third-party infrastructure, disrupt database integrity, or circumvent role-based access restrictions.
+* Security Boundaries: Attempting to bypass security clearance filters, impersonate administrative privileges, or spoof device integrity tokens is strictly prohibited.
+3. Intellectual Property and Content
+* User Content: You retain ownership of the custom workflows, markdown directives, and logic you author and register.
+* Platform License: By publishing skills marked with public clearance or visibility, you grant the platform the necessary license to store, parse, index, and display those directives to other users of the registry.
+4. Disclaimer of Warranties
+The Services are provided on an "AS IS" and "AS AVAILABLE" basis without warranties of any kind, whether express or implied. The platform does not guarantee continuous uptime, error-free execution of agentic routines, or deterministic outcomes from external AI model endpoints.
+5. Limitation of Liability
+To the maximum extent permitted by applicable law, the operators of the Agent Engine shall not be liable for any direct, indirect, incidental, consequential, or punitive damages resulting from your use of, or inability to use, the platform or its connected cloud tools.
+6. Account Suspension and Modification
+We reserve the right to modify platform schemas, update API specifications, or suspend access for accounts that violate these terms or compromise system availability.
+7. Governing Law
+These Terms shall be governed by and construed in accordance with the laws of the Commonwealth of Pennsylvania, United States, without regard to conflict of law principles.
+8. Contact Information
+For questions or concerns regarding these Terms: Contact Email: isaiah9238@gmail.com

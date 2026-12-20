@@ -34,11 +34,19 @@ export async function POST(req: NextRequest) {
     }
 
     const mimeType = generatedAudio.mime_type || 'audio/mpeg';
-    return NextResponse.json({
-      success: true,
-      text: interaction.output_text || 'Laboratory track generated with Lyria 4.',
-      audioUrl: `data:${mimeType};base64,${generatedAudio.data}`,
-      mimeType,
+    const audioBuffer = Buffer.from(generatedAudio.data, 'base64');
+    const trackNotes = (interaction.output_text || 'Laboratory track generated with Lyria 4.').slice(0, 1500);
+
+    return new Response(new Uint8Array(audioBuffer), {
+      status: 200,
+      headers: {
+        'Content-Type': mimeType,
+        'Content-Length': String(audioBuffer.byteLength),
+        'Accept-Ranges': 'bytes',
+        'Cache-Control': 'no-store',
+        'X-Track-Notes': encodeURIComponent(trackNotes),
+        'X-Track-Mime': mimeType,
+      },
     });
   } catch (error: unknown) {
     const errObj = error as { status?: unknown; statusCode?: unknown; message?: unknown };
