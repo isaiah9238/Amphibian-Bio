@@ -1,0 +1,6 @@
+{
+  "name": "Amphibian Bio-Genetics & Chemical Cognition Lab",
+  "description": "An interactive laboratory exploring amphibian intersex biology, genetic breeding simulators, endocrine disruptor analysis, and AI-powered chemical engineering music generation.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

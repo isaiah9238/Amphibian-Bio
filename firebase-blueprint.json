@@ -1,0 +1,34 @@
+{
+  "entities": {
+    "Experiment": {
+      "properties": {
+        "id": { "type": "string", "maxLength": 100 },
+        "userId": { "type": "string", "maxLength": 100 },
+        "title": { "type": "string", "maxLength": 200 },
+        "type": { "type": "string", "maxLength": 50 },
+        "data": { "type": "string", "maxLength": 25000 },
+        "createdAt": { "type": "timestamp" }
+      }
+    },
+    "MusicTrack": {
+      "properties": {
+        "id": { "type": "string", "maxLength": 100 },
+        "userId": { "type": "string", "maxLength": 100 },
+        "title": { "type": "string", "maxLength": 200 },
+        "prompt": { "type": "string", "maxLength": 500 },
+        "audioUrl": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "timestamp" }
+      }
+    }
+  },
+  "firestore": {
+    "experiments": {
+      "schema": "Experiment",
+      "access": "owner"
+    },
+    "musicTracks": {
+      "schema": "MusicTrack",
+      "access": "owner"
+    }
+  }
+}
