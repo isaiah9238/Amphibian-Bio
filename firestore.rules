@@ -109,10 +109,13 @@ service cloud.firestore {
 
     // --- Collection: /experiments/{experimentId} ---
     match /experiments/{experimentId} {
-      // Single-document read: owner only, valid doc ID
+      // Single-document read: owner only; also allows existence check on caller's own deterministic seed ID
       allow get: if isVerifiedUser()
         && isValidId(experimentId)
-        && existing().userId == request.auth.uid;
+        && (
+          (resource != null && existing().userId == request.auth.uid)
+          || (resource == null && experimentId == ('seed-chromosome-' + request.auth.uid))
+        );
 
       // List query: enforced server-side against resource.data (no get()/exists() cost)
       allow list: if isVerifiedUser()
@@ -127,6 +130,7 @@ service cloud.firestore {
       allow update: if isVerifiedUser()
         && isValidId(experimentId)
         && isValidExperimentUpdate(incoming())
+        && resource != null
         && existing().userId == request.auth.uid
         && incoming().userId == existing().userId
         && incoming().createdAt == existing().createdAt
@@ -137,6 +141,7 @@ service cloud.firestore {
       // Delete: owner only, valid doc ID (never touches request.resource)
       allow delete: if isVerifiedUser()
         && isValidId(experimentId)
+        && resource != null
         && existing().userId == request.auth.uid;
     }
 
@@ -153,6 +158,7 @@ service cloud.firestore {
       allow update: if isOwnerUid(userId)
         && isValidId(userId)
         && isValidUserStats(incoming(), userId)
+        && resource != null
         && existing().userId == request.auth.uid
         && incoming().userId == existing().userId
         && incoming().diff(existing()).affectedKeys().hasOnly(['entryCount', 'updatedAt']);
@@ -164,6 +170,7 @@ service cloud.firestore {
     match /musicTracks/{trackId} {
       allow get: if isVerifiedUser()
         && isValidId(trackId)
+        && resource != null
         && existing().userId == request.auth.uid;
 
       allow list: if isVerifiedUser()
@@ -177,6 +184,7 @@ service cloud.firestore {
       allow update: if isVerifiedUser()
         && isValidId(trackId)
         && isValidMusicTrack(incoming())
+        && resource != null
         && existing().userId == request.auth.uid
         && incoming().userId == existing().userId
         && incoming().createdAt == existing().createdAt
@@ -184,6 +192,7 @@ service cloud.firestore {
 
       allow delete: if isVerifiedUser()
         && isValidId(trackId)
+        && resource != null
         && existing().userId == request.auth.uid;
     }
 
