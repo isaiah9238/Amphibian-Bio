@@ -161,8 +161,9 @@ export async function fetchExperimentsPage(
       usedFallbackOrder: false,
     };
   } catch (error) {
+    const code = (error as { code?: unknown })?.code;
     const message = error instanceof Error ? error.message : String(error);
-    if (message.includes('requires an index') || message.includes('failed-precondition')) {
+    if (code === 'failed-precondition' || message.includes('requires an index') || message.includes('failed-precondition')) {
       console.warn('Composite index missing or building for experiments; using bounded fallback query.');
       try {
         const fallbackSnapshot = await getDocs(
